@@ -2,7 +2,7 @@
 type: KevCatalog
 id: https://w3id.org/lmodel/kev-catalog/knowledge/datasets/pinned-kev-catalogue-release
 title: The pinned KEV catalogue release
-description: "The release of the KEV catalog that the tests pin: `catalogVersion` 2026.10.30, released 2026-10-30, with a count of 1,766 entries, fetched from `cisagov/kev-data` at commit `7ccba8e1223c` and validated in full by `just test-kev-data`. This concept lists no entries inline."
+description: "The release of the KEV catalog that the tests pin: `catalogVersion` 2026.10.30, released 2026-10-30, with a count of 1,766 entries, fetched from `cisagov/kev-data` at commit `7ccba8e1223c` and validated in full by `just test-kev-data`. This concept lists one entry inline, for CVE-2021-44228."
 genre: reference
 resource: tests/data/kev-data/manifest.json
 derivedFrom:
@@ -11,7 +11,23 @@ kev_title: CISA Catalog of Known Exploited Vulnerabilities
 catalogVersion: 2026.10.30
 dateReleased: "2026-10-30T17:02:45.3665Z"
 count: 1766
-vulnerabilities: []
+vulnerabilities:
+  - type: KevVulnerability
+    id: https://w3id.org/lmodel/kev-catalog/knowledge/datasets/worked-entry-cve-2021-44228
+    vendorProject: Apache
+    product: Log4j2
+    vulnerabilityName: Apache Log4j2 Remote Code Execution Vulnerability
+    dateAdded: "2021-12-10"
+    shortDescription: Apache Log4j2 contains a vulnerability where JNDI features do not protect against attacker-controlled JNDI-related endpoints, allowing for remote code execution.
+    requiredAction: "For all affected software assets for which updates exist, the only acceptable remediation actions are: 1) Apply updates; OR 2) remove affected assets from agency networks. Temporary mitigations using one of the measures provided at https://www.cisa.gov/uscert/ed-22-02-apache-log4j-recommended-mitigation-measures are only acceptable until updates are available."
+    dueDate: "2021-12-24"
+    knownRansomwareCampaignUse: Known
+    forensicTriage: "No"
+    notes: https://nvd.nist.gov/vuln/detail/CVE-2021-44228
+    cwes:
+      - CWE-20
+      - CWE-400
+      - CWE-502
 sources:
   - id: manifest.json
     resource: tests/data/kev-data/manifest.json
@@ -39,7 +55,7 @@ status: draft
 
 The one departure from CISA's JSON schema is the file's `title`, a key that schema does not list.
 
-This concept is typed `KevCatalog`, so it must carry the `vulnerabilities` key. That key takes whole entries in the adapt copy, not references, so its list here is empty: the entries are in the file.[^manifest.json]
+This concept is typed `KevCatalog`, so it must carry the `vulnerabilities` key. That key takes whole entries in the adapt copy, not references, and the shapes ask for at least one, so its list here holds the worked entry for CVE-2021-44228. The other entries are in the file.[^manifest.json]
 
 [^manifest.json]: tests/data/kev-data/manifest.json, the commit, the size and the hashes
 [^test_kev_data.py]: tests/test_kev_data.py, the profile and the departures
