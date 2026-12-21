@@ -1,0 +1,17 @@
+id: 50803382024-1
+workflow: knowledge-librarian
+trigger: schedule
+started_at: '2026-12-21T12:44:26Z'
+ended_at: '2026-12-21T12:45:18Z'
+commit: f32748b8d2c382c09a129d526d9329854c56f6af
+work_list: sha256:22679610fea9a836f91d6584677bf4956b5e6dd9633ce70ae52b5371ad3e2cc9
+agents:
+- role: skill
+  name: ktl-librarian
+  version: 0.77.0
+- role: harness
+  name: npx -y @anthropic-ai/claude-code@2.1.281 --permission-mode dontAsk --allowedTools
+    Read,Edit(/.lokf/patch.yaml),Bash(git:*),Bash(uv:*),Bash(uvx:*),Bash(just:*),Bash(bash:*)
+agent_exit: 1
+outcome: agent_failed
+url: https://github.com/lmodel/kev-catalog/actions/runs/50803382024/attempts/1
