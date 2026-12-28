@@ -30,8 +30,10 @@ It prints a Markdown report, and exits 1 when:
 - the JSON schema or the licence changed on the default branch, or is gone;
 - the pinned commit no longer holds a pinned file;
 - the copy CISA serves differs from the pinned bytes;
-- a check could not finish, such as a refused, failed or cut-off request,
-  or an answer larger than the script reads.
+- an answer is too large or of another shape.
+
+It exits 2 when nothing else needs a person but a source did not answer, as
+on a 403, a 503 or a timeout.
 
 A new commit that leaves both files unchanged, another default branch, a new
 file with "schema" in its name, and a 403 from CISA are reported for information
@@ -286,6 +288,21 @@ CHECKS = (
 )
 
 
+def _unanswered(err: BaseException) -> bool:
+    """Whether a source did not answer: it refused, was busy or broke off.
+
+    A file that is gone, a refused redirect and an answer of another shape say
+    something about the source, so they need a person at once.
+    """
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code in (403, 408, 429) or err.code >= 500
+    if isinstance(err, urllib.error.URLError):
+        return isinstance(err.reason, OSError)
+    return isinstance(
+        err, (ConnectionError, TimeoutError, EOFError, http.client.HTTPException)
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -293,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     lines: list[str] = []
-    attention = False
+    attention = unanswered = False
     for label, check in CHECKS:
         try:
             found, needs = check()
@@ -311,14 +328,17 @@ def main(argv: list[str] | None = None) -> int:
             AttributeError,
         ) as err:
             found = [f"- **The {label} check could not finish: {_code(err)}.**"]
-            needs = True
+            needs = not _unanswered(err)
+            unanswered = unanswered or not needs
         lines += found
         attention = attention or needs
     text = "\n".join(lines) + "\n"
     print(text, end="")
     if args.report:
         args.report.write_text(text, encoding="utf-8")
-    return 1 if attention else 0
+    if attention:
+        return 1
+    return 2 if unanswered else 0
 
 
 if __name__ == "__main__":
