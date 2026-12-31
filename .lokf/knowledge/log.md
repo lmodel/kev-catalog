@@ -1,5 +1,13 @@
 # Change Log
 
+## 2026-12-28
+
+* **Changed**: the workflow now runs daily, gated to one weekday per repository, with six jobs (earlier, refresh, apply, publish, record, keep) in place of the three the concept named; the skill installs from `.lokf/pyproject.toml`'s pin, not a `TRUST_LADDER_SKILLS_REF` variable.
+* **Changed**: the schedule runs at 06:17 UTC, not 06:00; `validate` also checks the run records, and the concept now names the `attestation` job that pauses an unbacked `human:` confirmation for a reviewer.
+* **Changed**: the workflow now also attaches an evidence table of each concept's `generated` and `verified` records beside the schema copy, the bundle zip and the Copilot skill zip.
+* **Changed**: the sync runs daily, not weekly, now has four jobs (earlier, sync, lock, publish) in place of the one the concept named, and holds a workflow-file change as an artifact for a person to apply rather than waiting on a `KNOWLEDGE_SYNC_REVIEW_ENVIRONMENT`, which the workflow no longer names.
+* **Changed**: `SECURITY.md` now names two release assets, not three, and `.github/dependabot.yml` holds three uv ecosystems and one npm ecosystem, not two of each.
+
 ## 2026-11-15
 
 * **Changed**: sources and text follow the move of `.github/release` to `.release`.

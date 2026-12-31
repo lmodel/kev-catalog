@@ -20,6 +20,9 @@ generated:
   by: process:ktl-librarian
   at: "2026-11-06T21:21:49Z"
 status: draft
+verified:
+  - by: process:ktl-librarian
+    at: "2026-12-28T14:24:25Z"
 ---
 
 # Regenerate and test after a schema change
